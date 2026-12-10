@@ -34,7 +34,7 @@
 ;; custom font
 (add-to-list 'default-frame-alist
              '(font . "Iosevka")
-             '(height . 130))
+             '(height . 100))
 
 (setq-default tab-width 2)
 (setq-default indent-tabs-mode nil)
@@ -66,22 +66,16 @@
 
 ;; load env from current user shell
 ;; https://github.com/purcell/exec-path-from-shell
-;; (use-package exec-path-from-shell
-;;   :ensure t
-;;   :init
-;;   (exec-path-from-shell-initialize))
+(use-package exec-path-from-shell
+  :ensure t
+  :init
+  (exec-path-from-shell-initialize))
 
 ;; magit
 (use-package magit
   :ensure t
   :bind ("C-x g" . magit-status)
 )
-
-;; company (autocomplete)
-;; https://company-mode.github.io/
-(use-package company
-  :ensure t)
-(add-hook 'after-init-hook 'global-company-mode)
 
 ;;;
 ;;; LANGS
@@ -117,7 +111,7 @@
 (setq treesit-language-source-alist
       '((lua "https://github.com/MunifTanjim/tree-sitter-lua")))
 (add-to-list 'auto-mode-alist '("\\.lua\\'" . lua-ts-mode))
-
+    
 ;;;
 ;;; MISC
 ;;;
@@ -194,3 +188,17 @@
 (setq password-cache t
       password-cache-expiry 3600 ;; Expire after one hour
       )
+
+;; TypeScript / TSX
+(with-eval-after-load 'eglot
+  (add-to-list 'eglot-server-programs
+               '(((typescript-ts-mode :language-id "typescript")
+                  (tsx-ts-mode :language-id "typescriptreact"))
+                 . ("npx" "--no-install" "tsc" "--lsp" "--stdio")))) ;; support Typescript 7
+
+(add-hook 'typescript-ts-mode-hook #'eglot-ensure)
+(add-hook 'tsx-ts-mode-hook #'eglot-ensure)
+
+;; Native completion
+(setq completion-cycle-threshold 3
+      tab-always-indent 'complete)
